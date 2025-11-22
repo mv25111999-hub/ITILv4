@@ -1,0 +1,3397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ITIL Milestone Assessment - Tech Strategy Team</title>
+<style>
+  :root {
+    --primary: #1565c0;
+    --primary-light: #e3f2fd;
+    --accent: #ff9800;
+    --bg: #f4f6fb;
+    --card-bg: #ffffff;
+    --correct: #2e7d32;
+    --incorrect: #c62828;
+  }
+  body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 20px;
+    background: var(--bg);
+  }
+  .page-header {
+    max-width: 960px;
+    margin: 0 auto 10px;
+    background: linear-gradient(120deg, var(--primary), var(--accent));
+    color: #ffffff;
+    padding: 18px 26px;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  .page-header h1 {
+    margin: 0;
+    font-size: 26px;
+  }
+  .page-header h2 {
+    margin: 4px 0 0;
+    font-size: 16px;
+    font-weight: normal;
+    opacity: 0.9;
+  }
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    background: var(--card-bg);
+    padding: 20px 30px 40px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+  .candidate-info {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .candidate-info label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 5px;
+    color: #333;
+  }
+  .candidate-info input {
+    padding: 8px 10px;
+    width: 260px;
+    max-width: 100%;
+    border-radius: 6px;
+    border: 1px solid #b0bec5;
+    outline: none;
+  }
+  .candidate-info input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(21,101,192,0.15);
+  }
+  .subtitle {
+    margin: 4px 0 8px;
+    color: #455a64;
+    font-weight: 500;
+  }
+  .error-msg {
+    margin: 4px 0 12px;
+    font-size: 13px;
+    color: #c62828;
+    font-weight: 500;
+  }
+  .question {
+    margin-bottom: 18px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: #fafbff;
+    border: 1px solid #e0e5f5;
+    transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .qtext {
+    margin-bottom: 8px;
+    font-weight: bold;
+    color: #263238;
+  }
+  .qnumber {
+    color: var(--primary);
+    margin-right: 4px;
+  }
+  .option {
+    margin: 4px 0;
+  }
+  .option label {
+    cursor: pointer;
+    display: inline-block;
+    padding: 2px 4px;
+    border-radius: 4px;
+  }
+  .btn-row {
+    margin-top: 25px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  button {
+    padding: 10px 18px;
+    font-size: 14px;
+    cursor: pointer;
+    border-radius: 20px;
+    border: none;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+  #submitBtn {
+    background-color: var(--primary);
+    color: white;
+  }
+  #submitBtn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  #downloadBtn {
+    background-color: var(--accent);
+    color: #ffffff;
+    display: none;
+  }
+  #result {
+    margin-top: 20px;
+    padding: 12px;
+    border-radius: 6px;
+    background: #e8f5e9;
+    border: 1px solid #c8e6c9;
+    display: none;
+    color: #1b5e20;
+    font-weight: 500;
+  }
+  .answer-display {
+    margin-top: 6px;
+    font-size: 13px;
+    color: var(--correct);
+    font-style: italic;
+  }
+  .answer-display .label {
+    font-weight: 600;
+  }
+  .unanswered {
+    border-color: #ffcc80 !important;
+    background: #fff8e1 !important;
+  }
+  .question-correct {
+    border-color: var(--correct);
+    background: #e8f5e9;
+  }
+  .question-incorrect {
+    border-color: var(--incorrect);
+    background: #ffebee;
+  }
+  .option.correct-option label {
+    background: #e8f5e9;
+    box-shadow: 0 0 0 2px rgba(46,125,50,0.35);
+  }
+  .option.wrong-option label {
+    background: #ffebee;
+    box-shadow: 0 0 0 2px rgba(198,40,40,0.35);
+  }
+  .option-icon {
+    margin-left: 6px;
+    font-weight: bold;
+  }
+  .correct-icon {
+    color: var(--correct);
+  }
+  .wrong-icon {
+    color: var(--incorrect);
+  }
+  /* Score modal */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+  }
+  .modal-content {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 20px 24px;
+    max-width: 340px;
+    width: 90%;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    animation: popin 0.25s ease-out;
+  }
+  .modal-title {
+    font-size: 18px;
+    margin-bottom: 8px;
+    color: var(--primary);
+    font-weight: 700;
+  }
+  .modal-score {
+    font-size: 16px;
+    margin-bottom: 4px;
+  }
+  .modal-note {
+    font-size: 13px;
+    color: #607d8b;
+    margin-bottom: 16px;
+  }
+  .modal-ok-btn {
+    padding: 8px 18px;
+    border-radius: 20px;
+    border: none;
+    background: var(--primary);
+    color: #ffffff;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  @keyframes popin {
+    from { transform: scale(0.9); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .footer-note {
+    margin-top: 24px;
+    font-size: 12px;
+    color: #546e7a;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+  <div class="page-header">
+    <h1>ITIL Milestone Assessment</h1>
+    <h2>Tech Strategy Team</h2>
+  </div>
+
+  <div class="container" id="mainContainer">
+    <p class="subtitle">
+      Enter your <strong>Name</strong> and <strong>Gen ID</strong> to start the test.
+    </p>
+    <p class="error-msg" id="statusMsg" style="display:none;"></p>
+
+    <div class="candidate-info">
+      <div>
+        <label for="candidateName">Name</label>
+        <input type="text" id="candidateName" placeholder="Enter your full name">
+      </div>
+      <div>
+        <label for="genId">Gen ID</label>
+        <input type="text" id="genId" placeholder="Enter your Gen ID">
+      </div>
+    </div>
+
+    <hr>
+
+    <form id="quizForm">
+      <div class="question" data-qid="1" data-correct="4">
+  <p class="qtext"><span class="qnumber"></span> Which of the following is MOST concerned with the design of new or changed services?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q1" value="1">
+    Change Management
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q1" value="2">
+    Service Transition
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q1" value="3">
+    Service Strategy
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q1" value="4">
+    Service Design
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="2" data-correct="1">
+  <p class="qtext"><span class="qnumber"></span> Who should be the first POC of the organization?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q2" value="1">
+    IT Help desk
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q2" value="2">
+    Incident management team
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q2" value="3">
+    Both of them
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q2" value="4">
+    None of them
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="3" data-correct="1">
+  <p class="qtext"><span class="qnumber"></span> KPIs are,</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q3" value="1">
+    Key Performance Indicators
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q3" value="2">
+    OLAs
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q3" value="3">
+    penalty SLA
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q3" value="4">
+    None of them
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="4" data-correct="3">
+  <p class="qtext"><span class="qnumber"></span> Which one of them isn’t the 4 P’s of Service design?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q4" value="1">
+    People
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q4" value="2">
+    Product
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q4" value="3">
+    Planning
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q4" value="4">
+    Process
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="5" data-correct="3">
+  <p class="qtext"><span class="qnumber"></span> Which process would you MOST expect to be involved in the management of Underpinning
+Contracts?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q5" value="1">
+    Change Management
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q5" value="2">
+    Service Catalogue Management
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q5" value="3">
+    Supplier Management
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q5" value="4">
+    Release and Deployment Management
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="6" data-correct="3">
+  <p class="qtext"><span class="qnumber"></span> What should a service always deliver to customers?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q6" value="1">
+    Applications
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q6" value="2">
+    Infrastructure
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q6" value="3">
+    Value
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q6" value="4">
+    Resources
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="7" data-correct="1">
+  <p class="qtext"><span class="qnumber"></span> Which of the following service desk organizational structures are described in service
+operation?
+1.	Local service desk
+2.	Virtual service desk
+3.	IT help desk
+4.	Follow the sun</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q7" value="1">
+    1, 2 and 4 only
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q7" value="2">
+    2, 3 and 4 only
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q7" value="3">
+    1,3 and 4 only
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q7" value="4">
+    1, 2 and 3 only
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="8" data-correct="4">
+  <p class="qtext"><span class="qnumber"></span> Which one of the following is an objective of release and deployment management?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q8" value="1">
+    To standardize methods and procedures used for efficient and prompt handling of all changes.
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q8" value="2">
+    To ensure all changes to service assets and configuration items (Cls) are recorded in the configuration management system (CMS)
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q8" value="3">
+    To ensure that the overall business risk of change is optimized.
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q8" value="4">
+    To define and agree release and deployment plans with customers and stakeholders.
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="9" data-correct="2">
+  <p class="qtext"><span class="qnumber"></span> Which one of the following is concerned with policy and direction?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q9" value="1">
+    Capacity management
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q9" value="2">
+    Governance
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q9" value="3">
+    Service design
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q9" value="4">
+    Service level management
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="10" data-correct="1">
+  <p class="qtext"><span class="qnumber"></span> What is the BEST description of an operational level agreement (OLA)?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q10" value="1">
+    An agreement between the service provider and another part of the same organization
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q10" value="2">
+    An agreement between the service provider and an external organization
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q10" value="3">
+    A document that describes to a customer how services will be operated on a day-to-day basis.
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q10" value="4">
+    A document that describes business services to operational staﬀ
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="11" data-correct="1">
+  <p class="qtext"><span class="qnumber"></span> Which one of the following is the BEST definition of an event?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q11" value="1">
+    Any change of state that has significance for the management of a configuration item (Cl) or IT service.
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q11" value="2">
+    An unplanned interruption to an IT service or a reduction in the quality of an IT service
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q11" value="3">
+    The unknown cause of one or more incidents that have an impact on an IT service.
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q11" value="4">
+    Reducing or eliminating the cause of an incident or problem
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="12" data-correct="4">
+  <p class="qtext"><span class="qnumber"></span> Which one of the following is the BEST description of a major incident?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q12" value="1">
+    An incident which is so complex that it requires root cause analysis before a workaround can be found
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q12" value="2">
+    An incident which requires a large number of people to resolve
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q12" value="3">
+    An incident logged by a senior manager.
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q12" value="4">
+    An incident which has a high priority or a high impact on the business
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="13" data-correct="2">
+  <p class="qtext"><span class="qnumber"></span> Which process is responsible for ensuring that appropriate testing takes place?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q13" value="1">
+    Knowledge management
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q13" value="2">
+    Release and deployment management
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q13" value="3">
+    Service asset and configuration management
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q13" value="4">
+    Service level management
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="14" data-correct="4">
+  <p class="qtext"><span class="qnumber"></span> Which one of the following is the CORRECT set of steps for the continual service
+improvement approach?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q14" value="1">
+    Devise a strategy; Design the solution; Transition into production; Operate the solution; Continually
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q14" value="2">
+    Where do we want to be?; How do we get there?; How do we check we arrived?; How do we keep the momentum going?
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q14" value="3">
+    Identify the required business outcomes; Plan how to achieve the outcomes; Implement thế plan;
+Check the plan has been properly implemented; Improve the solution
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q14" value="4">
+    What is the vision?; Where are we now?; Where do we want to be?; How do we get there?; Did we get there?; How do we keep the momentum going?
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="15" data-correct="4">
+  <p class="qtext"><span class="qnumber"></span> Which one of the following is NOT an aim of the change management process?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q15" value="1">
+    To ensure the impact of changes are understood
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q15" value="2">
+    To ensure that changes are recorded and evaluated
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q15" value="3">
+    To ensure that all changes to configuration items (Cls) are recorded in the configuration management system (CMS)
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q15" value="4">
+    To deliver and manage IT services at agreed levels to business users.
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="16" data-correct="1">
+  <p class="qtext"><span class="qnumber"></span> Sla stands for.</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q16" value="1">
+    Service Level Agreement
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q16" value="2">
+    Service lost agreement
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q16" value="3">
+    Service Level Act
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q16" value="4">
+    Service Legal Aggrement
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="17" data-correct="1">
+  <p class="qtext"><span class="qnumber"></span> Which one of the following provides the CORRECT list of processes within the service
+operation stage of the service lifecycle?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q17" value="1">
+    Event management, incident management, problem management, requestfulfillment, and access management
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q17" value="2">
+    Event management, incident management, change management, and access management
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q17" value="3">
+    Incident management, problem management, service desk, requestfulfillment, and event management
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q17" value="4">
+    Incident management, service desk, requestfulfillment, access management, and event management
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="18" data-correct="3">
+  <p class="qtext"><span class="qnumber"></span> Service desk is one of the           ?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q18" value="1">
+    Roles
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q18" value="2">
+    Inputs and outputs
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q18" value="3">
+    Functions
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q18" value="4">
+    Metrics
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="19" data-correct="4">
+  <p class="qtext"><span class="qnumber"></span> Which process is responsible for the availability, confidentiality and integrity of data?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q19" value="1">
+    Service catalogue management
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q19" value="2">
+    Service asset and configuration management
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q19" value="3">
+    Change management
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q19" value="4">
+    Information security management
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="20" data-correct="1">
+  <p class="qtext"><span class="qnumber"></span> Which one of the following is the BEST description of a service request?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q20" value="1">
+    A request from a user for information, advice or for a standard change
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q20" value="2">
+    Anything that the customer wants and is prepared to pay for
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q20" value="3">
+    Any request or demand that is entered by a user via a self-help web-based interface
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q20" value="4">
+    Any request for change (RFC) that is low-risk and which can be approved by the change manager without a change advisory board (CAB) meeting
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="21" data-correct="1">
+  <p class="qtext"><span class="qnumber"></span> Major incident management focuses on</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q21" value="1">
+    restoring the business operation as soon as possible.
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q21" value="2">
+    fix the issue permanently.
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q21" value="3">
+    Manage change if its necessary.
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q21" value="4">
+    Less documentation
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="22" data-correct="3">
+  <p class="qtext"><span class="qnumber"></span> Consider the following list: 
+1. Change authority
+2. Change manager
+3. Change advisory board (CAB)
+Which one of the following is the BEST description of the items above?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q22" value="1">
+    Job descriptions
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q22" value="2">
+    Functions
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q22" value="3">
+    Teams
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q22" value="4">
+    Roles, people or groups
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="23" data-correct="3">
+  <p class="qtext"><span class="qnumber"></span> Which one of the following contains information that is passed to service transition to
+enable the
+implementation of a new service?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q23" value="1">
+    A service option
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q23" value="2">
+    A service transition package (STP)
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q23" value="3">
+    A service design package (SDP)
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q23" value="4">
+    A service charter
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="24" data-correct="2">
+  <p class="qtext"><span class="qnumber"></span> Multiple CMDB are part of one         .</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q24" value="1">
+    Definitive media library (DML)
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q24" value="2">
+    Configuration management system (CMS)
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q24" value="3">
+    Statement of requirements (SOR)
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q24" value="4">
+    Standard operating procedures (SOP)
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="25" data-correct="2">
+  <p class="qtext"><span class="qnumber"></span> RCA stands for</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q25" value="1">
+    Root cause Action
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q25" value="2">
+    Root Cause Analysis
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q25" value="3">
+    Reactive cause analysis
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q25" value="4">
+    None of the above
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="26" data-correct="4">
+  <p class="qtext"><span class="qnumber"></span> What is a RACI model used for?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q26" value="1">
+    Performance analysis
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q26" value="2">
+    Recording ConfiguraIon Items
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q26" value="3">
+    Monitoring services
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q26" value="4">
+    Defining roles and responsibiliIes
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="27" data-correct="1">
+  <p class="qtext"><span class="qnumber"></span> Gathering data, monitoring performance and assessing metrics in order to facilitate service improvements are all acIviIes associated with which part of the service lifecycle?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q27" value="1">
+    Service OperaIon
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q27" value="2">
+    Capacity Management
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q27" value="3">
+    Service Design
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q27" value="4">
+    Availability Management
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="28" data-correct="3">
+  <p class="qtext"><span class="qnumber"></span> Event Management, Problem Management, Access Management and Request Fulfilment are part of which stage of the Service Lifecycle?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q28" value="1">
+    Service Strategy
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q28" value="2">
+    Service TransiIon
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q28" value="3">
+    Service OperaIon
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q28" value="4">
+    ConInual Service Improvement
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="29" data-correct="1">
+  <p class="qtext"><span class="qnumber"></span> Hierarchic escalaIon is best described as?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q29" value="1">
+    NoIfying more senior levels of management about an Incident
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q29" value="2">
+    Passing an Incident to people with a greater level of technical skill
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q29" value="3">
+    Using more senior specialists than necessary to resolve an Incident to maintain customer saIsfacIon
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q29" value="4">
+    Failing to meet the Incident resoluIon Imes specified in a Service Level Agreement
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="30" data-correct="1">
+  <p class="qtext"><span class="qnumber"></span> Which of the following is the BEST descripIon of a Business Case?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q30" value="1">
+    A decision support and planning tool that projects the likely consequences of a business acIon
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q30" value="2">
+    A portable device designed for the secure storage and transportaIon of important documents
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q30" value="3">
+    . A complaint by the business about a missed service level
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q30" value="4">
+    The terms and condiIons in an IT outsource contract
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="31" data-correct="1">
+  <p class="qtext"><span class="qnumber"></span> Change management is part of</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q31" value="1">
+    Service Strategy
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q31" value="2">
+    Service design
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q31" value="3">
+    Service OperaIon
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q31" value="4">
+    Service TransiIon
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="32" data-correct="4">
+  <p class="qtext"><span class="qnumber"></span> Which of the following is the BEST definiIon of a Risk?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q32" value="1">
+    Something that will not happen
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q32" value="2">
+    Something that will happen
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q32" value="3">
+    Something that has happened
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q32" value="4">
+    Something that might happen
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="33" data-correct="4">
+  <p class="qtext"><span class="qnumber"></span> What are the three types of metrics that an organizaIon should collect to support ConInual Service Improvement (CSI)?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q33" value="1">
+    Retur On Investment (ROl), Value On Investment (VOl), quality
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q33" value="2">
+    Strategic, tacIcal and operaIonal
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q33" value="3">
+    CriIcal Success Factors (CSFs), Key Performance Indicators. (KPIs), acIviIes
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q33" value="4">
+    Technology, process and service
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="34" data-correct="1">
+  <p class="qtext"><span class="qnumber"></span> What is the Service Pipeline?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q34" value="1">
+    All services that are at a conceptual or development stage
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q34" value="2">
+    All services except those that have been reIred
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q34" value="3">
+    All services that are contained within the Service Level Agreement (SLA)
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q34" value="4">
+    All complex mulI-user services
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="35" data-correct="1">
+  <p class="qtext"><span class="qnumber"></span> What are the processes within Service OperaIon?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q35" value="1">
+    Event Management, Incident Management, Problem Management, Request Fulfilment and Access Management
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q35" value="2">
+    Event Management, Incident Management, Change Management and Access Management
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q35" value="3">
+    Incident Management, Problem Management, Service Desk, Request Fulfilment and Event Management
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q35" value="4">
+    Incident Management, Service Desk, Request Fulfilment, Access Management and Event Management
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="36" data-correct="3">
+  <p class="qtext"><span class="qnumber"></span> Which statement about Service Level Agreements (SLAs) is CORRECT?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q36" value="1">
+    They must contain legal wording because of their importance
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q36" value="2">
+    There should always be a separate SLA for each specific customer
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q36" value="3">
+    The wording must be clear and concise to allow no room for ambiguity
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q36" value="4">
+    Changes to the SLA can only be requested by the customer
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="37" data-correct="3">
+  <p class="qtext"><span class="qnumber"></span> Which is the BEST definition of a Configuration Item (CI)?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q37" value="1">
+    An item of hardware or software registered in the asset database
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q37" value="2">
+    A collection of information used to describe a hardware or software item
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q37" value="3">
+    An asset, service component or other item that is, or will be, under the control of Configuration Management
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q37" value="4">
+    Information recorded by the Service Desk when an Incident is reported.
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="38" data-correct="4">
+  <p class="qtext"><span class="qnumber"></span> Which of the following should be available to the Service Desk?
+1. Known Error Data onender ochedules 2.
+2.Service Knowledge Management System
+3.Diagnostic scripts and tools</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q38" value="1">
+    1 and 2 only
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q38" value="2">
+    2 and 3 only
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q38" value="3">
+    1 and 3 only
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q38" value="4">
+    All of the above
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="39" data-correct="2">
+  <p class="qtext"><span class="qnumber"></span> Which of the following should be documented in an incident model?
+1. Details of the service level agreement (SLA) pertaining to the incident
+2. Chronological order of steps to resolve the incident</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q39" value="1">
+    1 only
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q39" value="2">
+    2 only
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q39" value="3">
+    Both of the above
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q39" value="4">
+    Neither of the above
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="40" data-correct="4">
+  <p class="qtext"><span class="qnumber"></span> What is the BEST description of a Major Incident?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q40" value="1">
+    An Incident that is so complex that it requires root cause analysis before a workaround can be found
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q40" value="2">
+    An Incident which requires a large number of people to resolve
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q40" value="3">
+    An Incident logged by a senior manager
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q40" value="4">
+    An Incident which has a high priority or high impact on the business
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="41" data-correct="2">
+  <p class="qtext"><span class="qnumber"></span> How many people should be accountable for a process as defined in the RACI model?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q41" value="1">
+    As many as necessary to complete the activity
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q41" value="2">
+    Only one - the process owner
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q41" value="3">
+    Two - the process owner and the process enactor
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q41" value="4">
+    Only one - the process architect
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="42" data-correct="1">
+  <p class="qtext"><span class="qnumber"></span> The goal of which process is: &quot;To improve the quality of management decision making by
+ensuring that reliable and secure information and data is available throughout the lifecycle&quot;?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q42" value="1">
+    Knowledge Management
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q42" value="2">
+    Availability Management
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q42" value="3">
+    Service Asset and Configuration Management
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q42" value="4">
+    Change Management
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="43" data-correct="2">
+  <p class="qtext"><span class="qnumber"></span> The BEST description of an Incident is:</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q43" value="1">
+    An unplanned disruption of service unless there is a backup to that service.
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q43" value="2">
+    An unplanned interruption to service or a reduction in the quality of service
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q43" value="3">
+    Any disruption to service whether planned or unplanned
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q43" value="4">
+    Any disruption to service is reported to the Service Desk, regardless of whether the service is impacted or not.
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="44" data-correct="2">
+  <p class="qtext"><span class="qnumber"></span> What is IT Goverance concerned with?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q44" value="1">
+    Measuring and improving the efficiency and eﬀectiveness of IT processes
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q44" value="2">
+    Ensuring that IT processes support the organization&#x27;s strategies and objectives.
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q44" value="3">
+    Reducing the total cost of providing services to the business
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q44" value="4">
+    Ensuring that targets documented in Service Level Agreements (SLAs) are met.
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="45" data-correct="2">
+  <p class="qtext"><span class="qnumber"></span> What does ITIL stand for?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q45" value="1">
+    Information Technology Infrastructure Language
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q45" value="2">
+    Information Technology Infrastructure Library
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q45" value="3">
+    Integrated Technology and Information Learning
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q45" value="4">
+    International Technology Innovation League
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="46" data-correct="2">
+  <p class="qtext"><span class="qnumber"></span> What is the primary goal of ITIL Continual Service Improvement?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q46" value="1">
+    To reduce costs
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q46" value="2">
+    To improve service quality continually
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q46" value="3">
+    To implement new technologies
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q46" value="4">
+    To enforce strict policies
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="47" data-correct="3">
+  <p class="qtext"><span class="qnumber"></span> What is the purpose of the ITIL Service Catalog?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q47" value="1">
+    To document IT infrastructure components
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q47" value="2">
+    To manage relationships with external service providers
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q47" value="3">
+    To provide a centralized repository of approved services
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q47" value="4">
+    To monitor and control changes
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="48" data-correct="3">
+  <p class="qtext"><span class="qnumber"></span> Which ITIL process is responsible for ensuring that the capacity of IT services and the IT infrastructure is able to meet agreed-upon service levels?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q48" value="1">
+    Incident Management
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q48" value="2">
+    Problem Management
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q48" value="3">
+    Capacity Management
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q48" value="4">
+    Change Management
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="49" data-correct="2">
+  <p class="qtext"><span class="qnumber"></span> What is the primary goal of the ITIL Continual Service Improvement phase?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q49" value="1">
+    To reduce costs
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q49" value="2">
+    To improve service quality continually
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q49" value="3">
+    To implement new technologies
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q49" value="4">
+    To enforce strict policies
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="50" data-correct="2">
+  <p class="qtext"><span class="qnumber"></span> What is the purpose of the ITIL Service Desk?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q50" value="1">
+    To monitor and control changes
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q50" value="2">
+    To resolve incidents and service requests
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q50" value="3">
+    To manage configuration items
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q50" value="4">
+    To negotiate service level agreements
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="51" data-correct="3">
+  <p class="qtext"><span class="qnumber"></span> Which of the following can include steps that will help to resolve an Incident?
+1. Incident Model
+2. Known Error Record</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q51" value="1">
+    1 only
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q51" value="2">
+    2 only
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q51" value="3">
+    Both of the above
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q51" value="4">
+    Neither of the above
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="52" data-correct="4">
+  <p class="qtext"><span class="qnumber"></span> Which of the following activities are carried out in the &quot;Where do we want to be?&quot; step of
+the Cc Service Improvement (CSI) Model?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q52" value="1">
+    Implementing service and process improvements
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q52" value="2">
+    Reviewing measurable improvements
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q52" value="3">
+    Creating a baseline
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q52" value="4">
+    Defining measurable targets.
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="53" data-correct="2">
+  <p class="qtext"><span class="qnumber"></span> Which of the following is concerned with fairness and transparency?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q53" value="1">
+    Capacity Management
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q53" value="2">
+    Governance
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q53" value="3">
+    Service Design
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q53" value="4">
+    Service Level Management
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="54" data-correct="1">
+  <p class="qtext"><span class="qnumber"></span> Who owns the specific costs and risks associated with providing a service?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q54" value="1">
+    The Service Provider
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q54" value="2">
+    The Service Level Manager
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q54" value="3">
+    The Customer
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q54" value="4">
+    The Finance Management
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="55" data-correct="3">
+  <p class="qtext"><span class="qnumber"></span> Access Management is closely related to which other process?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q55" value="1">
+    Capacity Management only
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q55" value="2">
+    3rd line support
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q55" value="3">
+    Information Security Management
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q55" value="4">
+    Change Management
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="56" data-correct="1">
+  <p class="qtext"><span class="qnumber"></span> Availability Management is directly responsible for the availability of which of the following?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q56" value="1">
+    IT Services and Components
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q56" value="2">
+    IT Services and Business Processes
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q56" value="3">
+    Components and Business Processes
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q56" value="4">
+    IT Services, Components and Business Processes
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="57" data-correct="3">
+  <p class="qtext"><span class="qnumber"></span> Which of the following are managed by facilities management?
+1.	Hardware within a data centre or computer room
+2.	Applications
+3.	Power and cooling equipment
+4.	Recovery sites</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q57" value="1">
+    1, 2 and 3 only
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q57" value="2">
+    All of the above
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q57" value="3">
+    1,3 and 4 only
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q57" value="4">
+    1 and 3 only
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="58" data-correct="1">
+  <p class="qtext"><span class="qnumber"></span> Which stage of the service lifecycle is MOST concerned with defining policies and objectives?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q58" value="1">
+    Service design
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q58" value="2">
+    Service transition
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q58" value="3">
+    Continual service improvement
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q58" value="4">
+    Service operation
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="59" data-correct="1">
+  <p class="qtext"><span class="qnumber"></span> Which one of the following is the BEST definition of the term service management?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q59" value="1">
+    A set of specialized organizational capabilities for providing value to customers in the form of
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q59" value="2">
+    A group of interacting, interrelated, or independent components that form a unified whole, open together for a common purpose.
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q59" value="3">
+    The management of functions within an organization to perform certain activities.
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q59" value="4">
+    Units of organizations with roles to perform certain activities.
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="60" data-correct="4">
+  <p class="qtext"><span class="qnumber"></span> Which one of the following is NOT an objective of problem management?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q60" value="1">
+    Minimizing the impact of incidents that cannot be prevented.
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q60" value="2">
+    Preventing problems and resulting incidents from happening
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q60" value="3">
+    Eliminating recurring incidents
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q60" value="4">
+    Restoring normal service operation as quickly as possible
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="61" data-correct="3">
+  <p class="qtext"><span class="qnumber"></span> Which one of the following does service metrics measure?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q61" value="1">
+    Functions
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q61" value="2">
+    Maturity and cost
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q61" value="3">
+    The end-to-end service
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q61" value="4">
+    Infrastructure availability
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="62" data-correct="3">
+  <p class="qtext"><span class="qnumber"></span> Which one of the following is the BEST definition of reliability?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q62" value="1">
+    The availability of a service or component
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q62" value="2">
+    The level of risk that aﬀects a service or process
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q62" value="3">
+    How long a service or configuration item (CI) can perform its function without failing.
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q62" value="4">
+    How quickly a service or component can be restored to normal working order.
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="63" data-correct="3">
+  <p class="qtext"><span class="qnumber"></span> Which one of the following statements is CORRECT?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q63" value="1">
+    The configuration management system is part of the known error database.
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q63" value="2">
+    The service knowledge management system is part of the configuration management system.
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q63" value="3">
+    The configuration management system is part of the service knowledge management system.
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q63" value="4">
+    The configuration management system is part of the configuration management database.
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="64" data-correct="3">
+  <p class="qtext"><span class="qnumber"></span> Which of the following should IT service continuity strategy be based on?
+1.	Design of the service metrics
+2.	Business continuity strategy
+3.	Business impact analysis (BIA)
+4.	Risk assessment</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q64" value="1">
+    1, 2 and 4 only
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q64" value="2">
+    1, 2 and 3 only
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q64" value="3">
+    2, 3 and 4 only
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q64" value="4">
+    1, 3 and 4 only
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="65" data-correct="2">
+  <p class="qtext"><span class="qnumber"></span> Which one of the following generates demand for services?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q65" value="1">
+    Infrastructure trends
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q65" value="2">
+    Patterns of business activity (PBA)
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q65" value="3">
+    Cost of providing support
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q65" value="4">
+    Service level agreements (SLA)
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="66" data-correct="4">
+  <p class="qtext"><span class="qnumber"></span> Which one of the following is the BEST description of the purpose of the service operation stage of the service lifecycle?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q66" value="1">
+    To decide how IT will engage with suppliers during the service lifecycle.
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q66" value="2">
+    To proactively prevent all outages to IT services
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q66" value="3">
+    To design and build processes which will meet business needs.
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q66" value="4">
+    To deliver and manage IT services at agreed levels to business users and customers.
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="67" data-correct="3">
+  <p class="qtext"><span class="qnumber"></span> Which statement about the emergency change advisory board (ECAB) is CORRECT?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q67" value="1">
+    The ECAB considers every high priority request for change.
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q67" value="2">
+    Amongst the duties of the ECAB is the review of completed emergency changes
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q67" value="3">
+    The ECAB will be used for emergency changes where there may not be time to call a full CAB.
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q67" value="4">
+    The ECAB will be chaired by the IT director.
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="68" data-correct="4">
+  <p class="qtext"><span class="qnumber"></span> Which of the following would be examined by a major problem review?
+1.	Things that were done correctly
+2.	Things that were done incorrectly
+3.	How to prevent recurrence
+4.	What could be done better in the future</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q68" value="1">
+    1 only
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q68" value="2">
+    2 and 3 only 1
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q68" value="3">
+    1, 2 and 4 only
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q68" value="4">
+    All of the above
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="69" data-correct="4">
+  <p class="qtext"><span class="qnumber"></span> Which process is responsible for controlling, recording and reporting on the relationships
+between components of the IT infrastructure?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q69" value="1">
+    Service level management
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q69" value="2">
+    Change management
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q69" value="3">
+    Incident management
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q69" value="4">
+    Service asset and configuration management
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="70" data-correct="1">
+  <p class="qtext"><span class="qnumber"></span> What do customer perceptions and bupiness outcomes help to define?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q70" value="1">
+    The value of a service
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q70" value="2">
+    Governance
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q70" value="3">
+    Total cost of ownership (TCO)
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q70" value="4">
+    Key performance indicators (KPIs)
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="71" data-correct="4">
+  <p class="qtext"><span class="qnumber"></span> What is the objective of Access Management?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q71" value="1">
+    To Provide physical security for staﬀ at data centers and other buildings
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q71" value="2">
+    To manage access to computer rooms and other secure locations
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q71" value="3">
+    To Manage access to the service desk
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q71" value="4">
+    To Manage the rights to use a service or group of services
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="72" data-correct="4">
+  <p class="qtext"><span class="qnumber"></span> When can a known error record be raised?
+1. At any time it would be useful to do so
+2. After a workaround has been found</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q72" value="1">
+    2 only
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q72" value="2">
+    1 only
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q72" value="3">
+    Neither of the above
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q72" value="4">
+    Both of the above
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="73" data-correct="1">
+  <p class="qtext"><span class="qnumber"></span> Which process includes business, service and component sub-processes?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q73" value="1">
+    Capacity management
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q73" value="2">
+    Incident management
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q73" value="3">
+    Service level management
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q73" value="4">
+    Financial management
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="74" data-correct="2">
+  <p class="qtext"><span class="qnumber"></span> Which of the following are the MAIN objectives of incident management?
+1. To automatically detect service-aﬀecting events
+2. To restore normal service operation as quickly as possible
+3. To minimize adverse impacts on business operations</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q74" value="1">
+    1 and 2 only
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q74" value="2">
+    2 and 3 only
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q74" value="3">
+    1 and 3 only
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q74" value="4">
+    All of the above
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="75" data-correct="3">
+  <p class="qtext"><span class="qnumber"></span> Which of the following statements about Service Asset and Configuration Management
+is/are CORRECT?
+1.	A Configuration Item (Cl) can exist as part of any number of other Cls at the same time
+2.	Choosing which CIs to record will depend on the level of control an organization wishes to exert</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q75" value="1">
+    1 only
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q75" value="2">
+    2 only
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q75" value="3">
+    Both of the above
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q75" value="4">
+    Neither of the above
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="76" data-correct="1">
+  <p class="qtext"><span class="qnumber"></span> Which of these should a change model include?
+1.	The steps that should be taken to handle the change
+2.	Responsibilities; who should do what, including escalation
+3.	Timescales and thresholds for completion of the actions
+4.	Complaints procedures</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q76" value="1">
+    1, 2 and 3 only
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q76" value="2">
+    All of the above
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q76" value="3">
+    1 and 2 only
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q76" value="4">
+    2 and 4 only
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="77" data-correct="2">
+  <p class="qtext"><span class="qnumber"></span> Which of the following is a responsibility of Supplier Management?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q77" value="1">
+    Development, negotiation and agreement of Service Level Agreements (SLAs)
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q77" value="2">
+    Development, negotiation and agreement of contracts
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q77" value="3">
+    Development, negotiation and agreement of the Service Portfolio
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q77" value="4">
+    Development, negotiation and agreement of Operational Level Agreements (OLAs)
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="78" data-correct="2">
+  <p class="qtext"><span class="qnumber"></span> Within Service Design, what is the key output handed over to Service Transition?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q78" value="1">
+    Measurement, methods and metrics
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q78" value="2">
+    Service Design Package
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q78" value="3">
+    Service Portfolio Design
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q78" value="4">
+    Process definitions
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="79" data-correct="3">
+  <p class="qtext"><span class="qnumber"></span> IT Service Continuity strategy should be based on:
+1.	Design of the service metrics
+2.	Business continuity strategy
+3.	Business Impact Analysis
+4.	Risk assessment</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q79" value="1">
+    1, 2 and 4 only
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q79" value="2">
+    1, 2 and 3 only
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q79" value="3">
+    2, 3 and 4 only
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q79" value="4">
+    1, 3 and 4 only
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="80" data-correct="1">
+  <p class="qtext"><span class="qnumber"></span> Which one of the following is NOT part of the service design stage of the service lifecycle?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q80" value="1">
+    Designing and maintaining all necessary service transition packages
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q80" value="2">
+    Producing quality, secure, and resilient designs for new or improved services
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q80" value="3">
+    Taking service strategies and ensuring they are reﬂected in the service design processes and the service designs that are produced.
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q80" value="4">
+    Measuring the eﬀectiveness and efficiency of service design and the supporting processes
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="81" data-correct="3">
+  <p class="qtext"><span class="qnumber"></span> Which one of the following would NOT involve event management?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q81" value="1">
+    Intrusion detection
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q81" value="2">
+    Recording and monitoring environmental conditions in the data centre
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q81" value="3">
+    Recording service desk staﬀ absence
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q81" value="4">
+    Monitoring the status of configuration items
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="82" data-correct="4">
+  <p class="qtext"><span class="qnumber"></span> Which of the following is an objective/are objectives of the service strategy stage of the
+service ifecycle?
+1. Providing an understanding of what strategy is
+2. Ensuring a working relationship between the customer and service provider
+3. Defining how value is created</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q82" value="1">
+    1 only
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q82" value="2">
+    2 Only
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q82" value="3">
+    3 Only
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q82" value="4">
+    All of the above
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="83" data-correct="4">
+  <p class="qtext"><span class="qnumber"></span> Which one of the following is the BEST description of a service-based service level
+agreement (SLA)?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q83" value="1">
+    An agreement with an individual customer group, covering all the services that they use
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q83" value="2">
+    An agreement that covers one service for a single customer
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q83" value="3">
+    An agreement that covers service specific issues in a multi-level SLA structure
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q83" value="4">
+    An agreement that covers one service for all customers of that service
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="84" data-correct="3">
+  <p class="qtext"><span class="qnumber"></span> In terms of adding value to the business, which one of the following describes service
+operation s contribution?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q84" value="1">
+    The cost of the service is designed, predicted and validated
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q84" value="2">
+    Measures for optimization are identified
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q84" value="3">
+    Service value is modeled
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q84" value="4">
+    Service value is visible to customers
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="85" data-correct="3">
+  <p class="qtext"><span class="qnumber"></span> A Process Owner is responsible for which of the following?
+1. DocumenIng the process
+2. Defining process Key Performance Indicators (KPIs)
+3. Improving the process
+4. Performing all acIviIes involved in a process</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q85" value="1">
+    1. 3 and 4 only
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q85" value="2">
+    All of the above
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q85" value="3">
+    1, 2 and 3 only
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q85" value="4">
+    1, 2 and 4 only
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="86" data-correct="2">
+  <p class="qtext"><span class="qnumber"></span> A configuraIon model can be used to help
+1. Assess the impact and cause of incidents and problems
+2. Assess the impact of proposed changes
+3. Plan and design new or changed services
+4. Plan technology refresh and so]ware upgrades</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q86" value="1">
+    1, 2 and 3 only
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q86" value="2">
+    All of the above
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q86" value="3">
+    1, 2 and 4 only
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q86" value="4">
+    3 and 4 only
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="87" data-correct="1">
+  <p class="qtext"><span class="qnumber"></span> What is the primary purpose of the ITIL Service Design phase?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q87" value="1">
+    To design new IT services
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q87" value="2">
+    To improve existing IT services
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q87" value="3">
+    To monitor IT services
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q87" value="4">
+    To retire IT services
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="88" data-correct="2">
+  <p class="qtext"><span class="qnumber"></span> Which ITIL process is concerned with minimizing the impact of incidents on business operations?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q88" value="1">
+    Change Management
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q88" value="2">
+    Incident Management
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q88" value="3">
+    Problem Management
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q88" value="4">
+    Service Level Management
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="89" data-correct="2">
+  <p class="qtext"><span class="qnumber"></span> What is the primary focus of the ITIL Service Transition phase?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q89" value="1">
+    To design new services
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q89" value="2">
+    To introduce new or changed services into the live environment
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q89" value="3">
+    To monitor services in operation
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q89" value="4">
+    To retire services that are no longer needed
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="90" data-correct="3">
+  <p class="qtext"><span class="qnumber"></span>  What is the primary purpose of the &#x27;Incident Management&#x27; practice in ITIL?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q90" value="1">
+    To prevent future incidents
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q90" value="2">
+    To manage service requests
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q90" value="3">
+    To restore normal service operation as quickly as possible
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q90" value="4">
+    To train employees on new services
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+
+<div class="question" data-qid="91" data-correct="2">
+  <p class="qtext"><span class="qnumber"></span>  What is the primary goal of the &#x27;Service Operation&#x27; stage in the ITIL service lifecycle?</p>
+  <div class="option">
+  <label>
+    <input type="radio" name="q91" value="1">
+    To design services based on customer requirements
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q91" value="2">
+    To maintain day-to-day operational stability
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q91" value="3">
+    To continually improve service levels
+  </label>
+</div>
+<div class="option">
+  <label>
+    <input type="radio" name="q91" value="4">
+    To test new service offerings
+  </label>
+</div>
+  <div class="answer-display" style="display:none;"></div>
+</div>
+      <div class="btn-row">
+        <button type="button" id="submitBtn">Submit Test</button>
+        <button type="button" id="downloadBtn">Download Certificate</button>
+      </div>
+    </form>
+
+    <div id="result"></div>
+
+    <p class="footer-note">
+      For any test related assistance, reach out to L&amp;D / +91 7401331497
+    </p>
+  </div>
+
+  <!-- Score Modal -->
+  <div class="modal-overlay" id="scoreModal">
+    <div class="modal-content">
+      <div class="modal-title">Assessment Result</div>
+      <div class="modal-score" id="modalScoreText"></div>
+      <div class="modal-note" id="modalNoteText"></div>
+      <button class="modal-ok-btn" id="modalOkBtn">OK</button>
+    </div>
+  </div>
+
+<script>
+  const submitBtn = document.getElementById('submitBtn');
+  const resultDiv = document.getElementById('result');
+  const downloadBtn = document.getElementById('downloadBtn');
+  const quizForm = document.getElementById('quizForm');
+  const scoreModal = document.getElementById('scoreModal');
+  const modalScoreText = document.getElementById('modalScoreText');
+  const modalNoteText = document.getElementById('modalNoteText');
+  const modalOkBtn = document.getElementById('modalOkBtn');
+  const statusMsg = document.getElementById('statusMsg');
+
+  const QUESTION_SET_KEY = 'ITIL_RANDOM_QIDS_75';
+  const TAB_LOCK_KEY = 'ITIL_TAB_LOCKED';
+  const TEST_DONE_KEY = 'ITIL_TEST_COMPLETED';
+  const NAME_KEY = 'ITIL_TEST_NAME';
+  const PERCENT_KEY = 'ITIL_TEST_PERCENT';
+
+  let activeQuestions = [];
+  let testFrozen = false;
+  let tabSwitchCount = 0;
+  let lastTotal = 0;
+  let lastCorrect = 0;
+  let lastPercent = 0;
+
+  function getLabelTextForOption(optionInput) {
+    if (!optionInput) return '';
+    const label = optionInput.parentElement;
+    return label.textContent.trim();
+  }
+
+  function renumberQuestions() {
+    const active = document.querySelectorAll('.question.active-question');
+    active.forEach((q, index) => {
+      const numSpan = q.querySelector('.qnumber');
+      if (numSpan) {
+        numSpan.textContent = (index + 1) + '.';
+      }
+    });
+  }
+
+  function setupRandomQuestions() {
+    const allQuestions = Array.from(document.querySelectorAll('.question'));
+    const totalAvailable = allQuestions.length;
+    const targetCount = Math.min(75, totalAvailable);
+
+    let storedIds = [];
+    try {
+      const stored = localStorage.getItem(QUESTION_SET_KEY);
+      if (stored) {
+        storedIds = JSON.parse(stored);
+      }
+    } catch (e) {
+      storedIds = [];
+    }
+
+    if (Array.isArray(storedIds) && storedIds.length > 0) {
+      activeQuestions = allQuestions.filter(q => storedIds.includes(parseInt(q.getAttribute('data-qid'))));
+      if (activeQuestions.length === 0) {
+        storedIds = [];
+      }
+    }
+
+    if (!Array.isArray(storedIds) || storedIds.length === 0) {
+      const shuffled = allQuestions.slice();
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      activeQuestions = shuffled.slice(0, targetCount);
+      storedIds = activeQuestions.map(q => parseInt(q.getAttribute('data-qid')));
+      try {
+        localStorage.setItem(QUESTION_SET_KEY, JSON.stringify(storedIds));
+      } catch (e) {}
+    }
+
+    const activeSet = new Set(activeQuestions.map(q => q.getAttribute('data-qid')));
+    allQuestions.forEach(q => {
+      if (activeSet.has(q.getAttribute('data-qid'))) {
+        q.style.display = 'block';
+        q.classList.add('active-question');
+      } else {
+        q.style.display = 'none';
+        q.classList.remove('active-question');
+      }
+    });
+
+    renumberQuestions();
+  }
+
+  function freezeTestUI() {
+    const allInputs = document.querySelectorAll('input[type="radio"], input[type="text"]');
+    allInputs.forEach(inp => inp.disabled = true);
+    submitBtn.disabled = true;
+    testFrozen = true;
+  }
+
+  window.addEventListener('load', function() {
+    // Global cutoff: 27 Nov 2025, 16:31 IST = 2025-11-27T11:01:00Z
+    const now = new Date();
+    const cutoff = new Date('2025-11-27T11:01:00Z');
+
+    if (now >= cutoff) {
+      statusMsg.style.display = 'block';
+      statusMsg.textContent = 'This test is no longer available';
+      freezeTestUI();
+      return;
+    }
+
+    try {
+      if (localStorage.getItem(TEST_DONE_KEY) === 'true') {
+        statusMsg.style.display = 'block';
+        statusMsg.textContent = 'You have already taken the test.';
+        freezeTestUI();
+        const storedPercent = parseInt(localStorage.getItem(PERCENT_KEY) || '0', 10);
+        const storedName = localStorage.getItem(NAME_KEY) || '';
+        if (storedName) {
+          const nameInput = document.getElementById('candidateName');
+          if (nameInput) nameInput.value = storedName;
+        }
+        if (storedPercent > 65) {
+          downloadBtn.style.display = 'inline-block';
+        }
+        return;
+      }
+      if (localStorage.getItem(TAB_LOCK_KEY) === 'true') {
+        statusMsg.style.display = 'block';
+        statusMsg.textContent = 'You have already taken the test.';
+        freezeTestUI();
+        return;
+      }
+    } catch (e) {}
+
+    setupRandomQuestions();
+  });
+
+  document.addEventListener('visibilitychange', function() {
+    if (document.hidden && !testFrozen) {
+      tabSwitchCount += 1;
+      if (tabSwitchCount === 1) {
+        alert('Warning: If you switch tabs again, the test will close automatically.');
+      } else if (tabSwitchCount >= 2) {
+        freezeTestUI();
+        try {
+          localStorage.setItem(TAB_LOCK_KEY, 'true');
+          localStorage.setItem(TEST_DONE_KEY, 'true');
+        } catch (e) {}
+        alert('The test has been closed due to repeated tab switching.');
+        statusMsg.style.display = 'block';
+        statusMsg.textContent = 'You have already taken the test.';
+      }
+    }
+  });
+
+  submitBtn.addEventListener('click', function() {
+    if (testFrozen) {
+      return;
+    }
+
+    const name = document.getElementById('candidateName').value.trim();
+    const genId = document.getElementById('genId').value.trim();
+
+    if (!name || !genId) {
+      alert('Please enter both Name and Gen ID before submitting the test.');
+      return;
+    }
+
+    if (!confirm('Are you sure you want to submit your test? You will not be able to change your answers after this.')) {
+      return;
+    }
+
+    const questions = document.querySelectorAll('.question.active-question');
+    let total = questions.length;
+    let correct = 0;
+
+    questions.forEach(q => {
+      q.classList.remove('unanswered', 'question-correct', 'question-incorrect');
+      const qid = q.getAttribute('data-qid');
+      const correctIndex = q.getAttribute('data-correct');
+      const selected = document.querySelector('input[name="q' + qid + '"]:checked');
+      const answerDiv = q.querySelector('.answer-display');
+
+      const optionDivs = q.querySelectorAll('.option');
+      optionDivs.forEach(opt => {
+        opt.classList.remove('correct-option', 'wrong-option');
+        const icon = opt.querySelector('.option-icon');
+        if (icon) {
+          icon.remove();
+        }
+      });
+
+      const correctInput = q.querySelector('input[name="q' + qid + '"][value="' + correctIndex + '"]');
+      const correctText = getLabelTextForOption(correctInput);
+      if (correctInput) {
+        const correctOptDiv = correctInput.closest('.option');
+        if (correctOptDiv) {
+          correctOptDiv.classList.add('correct-option');
+          const iconSpan = document.createElement('span');
+          iconSpan.className = 'option-icon correct-icon';
+          iconSpan.textContent = '✔';
+          correctOptDiv.querySelector('label').appendChild(iconSpan);
+        }
+      }
+
+      if (!selected) {
+        q.classList.add('unanswered');
+      } else if (selected.value === correctIndex) {
+        correct++;
+        q.classList.add('question-correct');
+      } else {
+        q.classList.add('question-incorrect');
+        const selectedOptDiv = selected.closest('.option');
+        if (selectedOptDiv) {
+          selectedOptDiv.classList.add('wrong-option');
+          const iconSpanWrong = document.createElement('span');
+          iconSpanWrong.className = 'option-icon wrong-icon';
+          iconSpanWrong.textContent = '✖';
+          selectedOptDiv.querySelector('label').appendChild(iconSpanWrong);
+        }
+      }
+
+      if (answerDiv) {
+        answerDiv.style.display = 'block';
+        answerDiv.innerHTML = '<span class="label">Correct answer:</span> ' + (correctText || 'Not available');
+      }
+    });
+
+    lastTotal = total;
+    lastCorrect = correct;
+    lastPercent = total > 0 ? Math.round((correct / total) * 100) : 0;
+
+    resultDiv.style.display = 'block';
+    resultDiv.innerHTML = 'Total Questions: <strong>' + total + '</strong><br>' +
+                          'Correct Answers: <strong>' + correct + '</strong>';
+
+    modalScoreText.textContent = 'You have scored ' + correct + ' out of ' + total + ' (' + lastPercent + '%).';
+    if (lastPercent > 65) {
+      modalNoteText.textContent = 'Congratulations, you have cleared the assessment.';
+    } else {
+      modalNoteText.textContent = 'Sorry, you did not clear the assessment.';
+    }
+    scoreModal.style.display = 'flex';
+
+    freezeTestUI();
+    try {
+      localStorage.setItem(TEST_DONE_KEY, 'true');
+      localStorage.setItem(NAME_KEY, name);
+      localStorage.setItem(PERCENT_KEY, String(lastPercent));
+    } catch (e) {}
+  });
+
+  modalOkBtn.addEventListener('click', function() {
+    scoreModal.style.display = 'none';
+    if (lastPercent > 65) {
+      downloadBtn.style.display = 'inline-block';
+    }
+  });
+
+  downloadBtn.addEventListener('click', function() {
+    const name = document.getElementById('candidateName').value.trim() || localStorage.getItem(NAME_KEY) || 'Participant';
+    const percent = lastPercent || parseInt(localStorage.getItem(PERCENT_KEY) || '0', 10);
+
+    const certificateHtml = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ITIL v4 Training 2025 - Certificate</title>
+<style>
+  body { margin:0; padding:40px; font-family:"Segoe UI",Arial,sans-serif; background:linear-gradient(135deg,#e3f2fd,#fff3e0); }
+  .certificate-wrapper {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-height:100vh;
+  }
+  .certificate {
+    background:#ffffff;
+    width:900px;
+    max-width:100%;
+    padding:40px 60px 50px;
+    margin:0 auto;
+    box-shadow:0 18px 40px rgba(0,0,0,0.18);
+    border-radius:20px;
+    border:8px double #1a237e;
+    position:relative;
+    overflow:hidden;
+  }
+  .certificate::before {
+    content:"";
+    position:absolute;
+    inset:0;
+    background:linear-gradient(135deg,rgba(21,101,192,0.12),transparent 55%), 
+               linear-gradient(315deg,rgba(255,152,0,0.12),transparent 55%);
+    pointer-events:none;
+  }
+  .cert-inner {
+    position:relative;
+    z-index:1;
+  }
+  .cert-header {
+    text-align:center;
+    margin-bottom:24px;
+  }
+  .cert-header h1 {
+    margin:0;
+    font-size:30px;
+    letter-spacing:3px;
+    text-transform:uppercase;
+    color:#1a237e;
+  }
+  .cert-header h2 {
+    margin:8px 0 0;
+    font-size:17px;
+    font-weight:500;
+    color:#37474f;
+  }
+  .cert-body {
+    text-align:center;
+    margin-top:24px;
+  }
+  .cert-congrats {
+    font-size:14px;
+    text-transform:uppercase;
+    letter-spacing:4px;
+    color:#616161;
+    margin-bottom:10px;
+  }
+  .cert-name {
+    font-size:30px;
+    font-weight:700;
+    margin:6px 0 8px;
+    text-decoration:underline;
+    text-underline-offset:8px;
+    color:#212121;
+  }
+  .cert-team {
+    font-size:16px;
+    font-weight:600;
+    color:#455a64;
+    margin-bottom:18px;
+  }
+  .cert-message {
+    font-size:18px;
+    color:#424242;
+    max-width:640px;
+    margin:0 auto 20px;
+    line-height:1.7;
+  }
+  .cert-footer {
+    margin-top:10px;
+  }
+  .ld-chip {
+    display:inline-block;
+    padding:8px 20px;
+    border-radius:999px;
+    border:1px solid #1a237e;
+    background:#e8eaf6;
+    font-size:15px;
+    font-weight:600;
+    color:#1a237e;
+    box-shadow:0 4px 10px rgba(0,0,0,0.12);
+  }
+</style>
+</head>
+<body>
+  <div class="certificate-wrapper">
+    <div class="certificate">
+      <div class="cert-inner">
+        <div class="cert-header">
+          <h1>Certificate of Completion</h1>
+          <h2>ITIL v4 Training 2025</h2>
+        </div>
+        <div class="cert-body">
+          <div class="cert-congrats">Congratulations</div>
+          <div class="cert-name">${name}</div>
+          <div class="cert-team">Tech Strategy Team</div>
+          <p class="cert-message">
+            On successfully clearing the post training assessment (score ${percent}%) and completing the training.
+          </p>
+          <div class="cert-footer">
+            <span class="ld-chip">L&D - SRI-B</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>`;
+
+    const blob = new Blob([certificateHtml], { type: 'text/html' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'ITIL_Certificate_' + name.replace(/\s+/g, '_') + '.html';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  });
+</script>
+</body>
+</html>
